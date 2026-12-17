@@ -314,6 +314,11 @@ window.render = (t, mode) => {
   setCard(1, null);
   idle(t, 6);
 };
+for (const c of document.querySelectorAll('canvas')) {
+  const d = window.devicePixelRatio || 1;
+  c.width = W * d; c.height = H * d; c.style.width = W + 'px'; c.style.height = H + 'px';
+  c.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
+}
 window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]);
 </script>
 </body>

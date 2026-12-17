@@ -1,14 +1,12 @@
 <p align="center">
-  <img src="assets/hero.webp" width="100%" alt="Looping animation: a white-haired swordsman with a water sword stands before a seaside town inside a sweeping wave, with a name card reading Bobo, five stars, FRONTEND ENGINEER"/>
+  <img src="assets/hero.webp" width="100%" alt="Looping animation: a white-haired swordsman with a water sword stands before a seaside-town backdrop framed by a sweeping wave, with a name card reading Bobo, five stars, FRONTEND ENGINEER"/>
 </p>
 
-<details>
-<summary><b>✦ Make a wish ✦</b></summary>
-<br/>
+<div align="center"><h3>✦ Wish ✦</h3></div>
+
 <p align="center">
   <img src="assets/wish.webp" width="100%" alt="Night sky; a golden shooting star streaks down, a white flash, a silhouette with afterimages slides in and is revealed in color as the swordsman, then a name card reading Bobo with five rating stars and FRONTEND ENGINEER"/>
 </p>
-</details>
 
 <p align="center">
   <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript"/>

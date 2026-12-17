@@ -1,0 +1,320 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #fff; }
+  #stage { position: relative; width: 1200px; height: 800px; overflow: hidden; background: #fff; }
+  #cam { position: absolute; left: 0; top: 0; width: 1200px; height: 800px; transform-origin: 600px 420px; }
+  #cam > *, #stage > #flash { position: absolute; left: 0; top: 0; }
+  #bg, #char, #charSil, .ghost { width: 1200px; height: 800px; }
+  #charWrap, #ghosts { width: 1200px; height: 800px; }
+  #charWrap img, #ghosts img { position: absolute; left: 0; top: 0; }
+  #charSil, .ghost { filter: brightness(0) drop-shadow(0 0 3px #ffffff) drop-shadow(0 0 14px rgba(170,215,255,.9)); }
+  #charWrap, #shine, #glow { will-change: transform; }
+  #shine {
+    width: 1200px; height: 800px;
+    -webkit-mask-image: url(layers/char.png); mask-image: url(layers/char.png);
+    -webkit-mask-size: 1200px 800px; mask-size: 1200px 800px;
+    mix-blend-mode: screen;
+  }
+  #glow { width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(140,220,255,.95) 0%, rgba(80,170,255,.45) 35%, rgba(80,170,255,0) 70%);
+    mix-blend-mode: screen; }
+  canvas { pointer-events: none; }
+  #card { left: 842px; top: 598px; width: 320px; font-family: 'M PLUS Rounded 1c', sans-serif; }
+  #card .row { display: flex; align-items: center; gap: 12px; }
+  #card .badge { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #6fd0ff, #2a6fd6); box-shadow: 0 0 0 2px #e9d39a, 0 4px 14px rgba(42,111,214,.35); }
+  #card .name { font-weight: 800; font-size: 54px; line-height: 1; color: #2f3a52; letter-spacing: 1px;
+    text-shadow: 0 0 1px #fff, 0 2px 0 #fff, 0 0 18px rgba(255,255,255,.9); }
+  #card .stars { margin: 10px 0 0 58px; display: flex; gap: 4px; }
+  #card .stars svg { width: 24px; height: 24px; filter: drop-shadow(0 1px 2px rgba(184,134,44,.45)); }
+  #card .title { margin: 10px 0 0 58px; font-weight: 500; font-size: 15px; letter-spacing: 3px; color: #5d6b86; }
+  #card .line { margin: 12px 0 0 58px; width: 210px; height: 2px; background: linear-gradient(90deg, #d9b45e, rgba(217,180,94,0)); }
+  #card { overflow: hidden; padding: 6px 0; }
+  #cardShine { position: absolute; inset: 0; mix-blend-mode: screen; pointer-events: none; }
+  #intro { width: 1200px; height: 800px; }
+  #flash { width: 1200px; height: 800px; background: #fff; }
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="cam">
+  <img id="bg" src="layers/bg.png">
+  <canvas id="ripples" width="1200" height="800"></canvas>
+  <div id="ghosts"></div>
+  <div id="charWrap"><img id="charSil" src="layers/char.png"><img id="char" src="layers/char.png"></div>
+  <div id="shine"></div>
+  <div id="glow"></div>
+  <canvas id="fx" width="1200" height="800"></canvas>
+  <div id="card">
+    <div class="row">
+      <div class="badge"><svg width="22" height="26" viewBox="0 0 22 26"><path d="M11 1C11 1 2 11.5 2 17a9 9 0 0 0 18 0C20 11.5 11 1 11 1Z" fill="#fff"/><path d="M7 17.5a4 4 0 0 0 4 4" stroke="#2a6fd6" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+      <div class="name">Bobo</div>
+    </div>
+    <div class="stars" id="stars"></div>
+    <div class="title">FRONTEND ENGINEER</div>
+    <div class="line"></div>
+    <div id="cardShine"></div>
+  </div>
+  <canvas id="intro" width="1200" height="800"></canvas>
+  <canvas id="burst" width="1200" height="800"></canvas>
+</div>
+  <div id="flash"></div>
+</div>
+<script>
+const W = 1200, H = 800;
+const VISION = { x: 612, y: 395 };
+const FEET = { x: 600, y: 728 };
+const TAU = Math.PI * 2;
+const GHOSTS = 4;
+document.getElementById('ghosts').innerHTML = '<img class="ghost" src="layers/char.png">'.repeat(GHOSTS);
+const ghostEls = [...document.querySelectorAll('.ghost')];
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6 5.6 21.1 7 14l-5.3-5 7.2-.9z" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".6" stop-color="#f0c15a"/><stop offset="1" stop-color="#c58f2e"/></linearGradient></defs></svg>';
+document.getElementById('stars').innerHTML = STAR.repeat(5);
+const starEls = [...document.querySelectorAll('#stars svg')];
+
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+
+const r1 = rng(3);
+const bubbles = Array.from({ length: 34 }, () => ({
+  x: 60 + r1() * 1080, y0: r1() * (H + 60), r: 1.5 + r1() * 4.5, k: 1 + Math.floor(r1() * 2),
+  sway: 4 + r1() * 10, ph: r1(), a: 0.35 + r1() * 0.5,
+}));
+const r2 = rng(9);
+const sparks = Array.from({ length: 14 }, () => ({
+  x: 80 + r2() * 1040, y: 40 + r2() * 640, s: 6 + r2() * 9, ph: r2(), m: 1 + Math.floor(r2() * 2),
+}));
+const r3 = rng(21);
+const night = Array.from({ length: 90 }, () => ({ x: r3() * W, y: r3() * H, r: 0.4 + r3() * 1.4, ph: r3() }));
+
+function sparkle(ctx, x, y, s, a) {
+  ctx.save(); ctx.translate(x, y); ctx.globalAlpha = a;
+  ctx.fillStyle = '#ffffff'; ctx.shadowColor = 'rgba(140,200,255,.95)'; ctx.shadowBlur = 8;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) { const ang = -Math.PI / 2 + i * Math.PI / 4; const rad = i % 2 ? s * 0.22 : s; ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad); }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+
+function idle(t, T, show = 1) {
+  const p = t / T;
+  const bob = Math.sin(TAU * p) * 4;
+  document.getElementById('charWrap').style.transform = `translateY(${bob}px)`;
+
+  const shineP = seg(p, 0.15, 0.45);
+  const sx = -40 + shineP * 180;
+  const shine = document.getElementById('shine');
+  shine.style.transform = `translateY(${bob}px)`;
+  shine.style.opacity = shineP > 0 && shineP < 1 ? 0.55 * show : 0;
+  shine.style.background = `linear-gradient(110deg, rgba(255,255,255,0) ${sx}%, rgba(255,255,255,.85) ${sx + 6}%, rgba(255,255,255,0) ${sx + 12}%)`;
+
+  const g = document.getElementById('glow');
+  const pulse = 0.5 + 0.5 * Math.sin(TAU * p * 2);
+  g.style.left = VISION.x + 'px'; g.style.top = VISION.y + 'px';
+  g.style.transform = `translateY(${bob}px) scale(${0.8 + 0.35 * pulse})`;
+  g.style.opacity = (0.35 + 0.5 * pulse) * show;
+
+  const rc = document.getElementById('ripples').getContext('2d');
+  rc.clearRect(0, 0, W, H);
+  for (let i = 0; i < 3; i++) {
+    const q = (p + i / 3) % 1;
+    const rx = 70 + 300 * q;
+    rc.globalAlpha = (1 - q) * 0.55 * show;
+    rc.strokeStyle = '#ffffff'; rc.lineWidth = 2.5 * (1 - q) + 0.8;
+    rc.beginPath(); rc.ellipse(FEET.x, FEET.y, rx, rx * 0.16, 0, 0, TAU); rc.stroke();
+  }
+
+  const fx = document.getElementById('fx').getContext('2d');
+  fx.clearRect(0, 0, W, H);
+  for (const b of bubbles) {
+    const span = H + 60;
+    const y = ((b.y0 - b.k * span * p) % span + span) % span - 30;
+    const x = b.x + Math.sin(TAU * (p * b.k * 2 + b.ph)) * b.sway;
+    const edge = clamp(Math.min(y + 30, H - y) / 120);
+    fx.globalAlpha = b.a * edge * show;
+    const grd = fx.createRadialGradient(x - b.r * 0.35, y - b.r * 0.35, 0, x, y, b.r);
+    grd.addColorStop(0, 'rgba(255,255,255,.95)'); grd.addColorStop(0.6, 'rgba(150,215,255,.55)'); grd.addColorStop(1, 'rgba(90,170,240,.15)');
+    fx.fillStyle = grd; fx.beginPath(); fx.arc(x, y, b.r, 0, TAU); fx.fill();
+  }
+  for (const s of sparks) {
+    const a = Math.max(0, Math.sin(TAU * (p * s.m + s.ph)));
+    if (a > 0.02) sparkle(fx, s.x, s.y, s.s * (0.6 + 0.4 * a), a * show);
+  }
+  fx.globalAlpha = 1;
+}
+
+function setCard(op, starsT) {
+  const card = document.getElementById('card');
+  card.style.opacity = op;
+  card.style.transform = `translateX(${(1 - op) * -24}px)`;
+  starEls.forEach((el, i) => {
+    const k = starsT == null ? 1 : ease(seg(starsT, i * 0.12, i * 0.12 + 0.35));
+    el.style.opacity = k; el.style.transform = `scale(${0.3 + 0.7 * k})`;
+  });
+}
+
+const IMPACT = 1.3;
+const HIT = { x: 600, y: 390 };
+const METEOR_FROM = { x: 1260, y: -90 };
+const r4 = rng(42);
+const trail = Array.from({ length: 26 }, () => ({ j: (r4() - 0.5) * 26, s: 1.5 + r4() * 3 }));
+const r5 = rng(77);
+const debris = Array.from({ length: 110 }, () => ({
+  a: r5() * TAU, v: 260 + r5() * 820, s: 1.5 + r5() * 4.5, star: r5() < 0.3, life: 1.2 + r5() * 1.2,
+}));
+function meteorAt(t) {
+  const m = Math.pow(seg(t, 0.15, IMPACT), 1.8);
+  return { x: METEOR_FROM.x + (HIT.x - METEOR_FROM.x) * m, y: METEOR_FROM.y + (HIT.y - METEOR_FROM.y) * m };
+}
+
+function starBurst(ctx, x, y, k) {
+  if (k <= 0 || k >= 1) return;
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU + 0.3;
+    const d = 8 + 30 * ease(k);
+    sparkle(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d, 5 * (1 - k) + 1, 1 - k);
+  }
+}
+
+function wish(t, T) {
+  const intro = document.getElementById('intro').getContext('2d');
+  const burst = document.getElementById('burst').getContext('2d');
+  intro.clearRect(0, 0, W, H); burst.clearRect(0, 0, W, H);
+
+  const sky = Math.max(t < IMPACT ? 1 : 1 - seg(t, IMPACT, IMPACT + 0.3), seg(t, T - 0.5, T));
+  if (sky > 0) {
+    intro.globalAlpha = sky;
+    const grd = intro.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, '#111a33'); grd.addColorStop(1, '#344d80');
+    intro.fillStyle = grd; intro.fillRect(0, 0, W, H);
+    for (const s of night) {
+      intro.globalAlpha = sky * (0.35 + 0.65 * Math.abs(Math.sin(TAU * (t / 2 + s.ph))));
+      intro.fillStyle = '#fff'; intro.beginPath(); intro.arc(s.x, s.y, s.r, 0, TAU); intro.fill();
+    }
+    intro.globalAlpha = 1;
+  }
+
+  if (t > 0.15 && t < IMPACT + 0.02) {
+    const h = meteorAt(t);
+    const dx = METEOR_FROM.x - HIT.x, dy = METEOR_FROM.y - HIT.y, dl = Math.hypot(dx, dy);
+    const ux = dx / dl, uy = dy / dl;
+    trail.forEach((p, k) => {
+      const tk = t - (k + 1) * 0.022;
+      if (tk < 0.15) return;
+      const q = meteorAt(tk), f = 1 - k / trail.length;
+      sparkle(intro, q.x - uy * p.j, q.y + ux * p.j, p.s * f + 1, f * 0.9);
+    });
+    const L = 460;
+    const tail = intro.createLinearGradient(h.x, h.y, h.x + ux * L, h.y + uy * L);
+    tail.addColorStop(0, 'rgba(255,248,220,1)'); tail.addColorStop(0.25, 'rgba(247,200,95,.85)'); tail.addColorStop(1, 'rgba(240,180,70,0)');
+    intro.lineCap = 'round';
+    intro.shadowColor = 'rgba(255,205,100,.9)'; intro.shadowBlur = 24;
+    intro.strokeStyle = tail; intro.lineWidth = 12;
+    intro.beginPath(); intro.moveTo(h.x, h.y); intro.lineTo(h.x + ux * L, h.y + uy * L); intro.stroke();
+    intro.strokeStyle = 'rgba(255,255,255,.9)'; intro.lineWidth = 3;
+    intro.beginPath(); intro.moveTo(h.x, h.y); intro.lineTo(h.x + ux * L * 0.45, h.y + uy * L * 0.45); intro.stroke();
+    intro.shadowBlur = 50; intro.fillStyle = '#fffdf0';
+    intro.beginPath(); intro.arc(h.x, h.y, 13, 0, TAU); intro.fill();
+    intro.shadowBlur = 0;
+  }
+
+  const dt = t - IMPACT;
+  if (dt >= 0 && dt < 2.6) {
+    for (let i = 0; i < 3; i++) {
+      const q = ease(seg(dt, i * 0.12, i * 0.12 + 1.0));
+      if (q <= 0 || q >= 1) continue;
+      burst.globalAlpha = 1 - q; burst.strokeStyle = i === 1 ? '#ffffff' : '#bfe3ff';
+      burst.lineWidth = 16 * (1 - q) + 1;
+      burst.beginPath(); burst.arc(HIT.x, HIT.y, 40 + 760 * q, 0, TAU); burst.stroke();
+    }
+    for (const d of debris) {
+      const life = seg(dt, 0, d.life);
+      if (life >= 1) continue;
+      const travel = d.v * (1 - Math.exp(-3 * dt)) / 3;
+      const x = HIT.x + Math.cos(d.a) * travel;
+      const y = HIT.y + Math.sin(d.a) * travel + 160 * dt * dt;
+      const a = 1 - life;
+      if (d.star) sparkle(burst, x, y, d.s * 2.2, a);
+      else { burst.globalAlpha = a; burst.fillStyle = '#d8efff'; burst.beginPath(); burst.arc(x, y, d.s, 0, TAU); burst.fill(); }
+    }
+    const core = burst.createRadialGradient(HIT.x, HIT.y, 0, HIT.x, HIT.y, 340);
+    core.addColorStop(0, 'rgba(255,255,255,1)'); core.addColorStop(1, 'rgba(255,255,255,0)');
+    burst.globalAlpha = 1 - seg(dt, 0, 0.9); burst.fillStyle = core; burst.fillRect(0, 0, W, H);
+    burst.globalAlpha = 1;
+  }
+
+
+
+  const pre = 1 + 0.05 * ease(seg(t, 0.2, IMPACT));
+  const zoom = t < IMPACT ? pre : 1 + 0.14 * (1 - ease(seg(t, IMPACT + 0.1, 3.0)));
+  const amp = t < IMPACT ? 0 : 12 * (1 - seg(t, IMPACT, IMPACT + 0.6));
+  const sx = Math.sin(t * 93) * amp, sy = Math.cos(t * 71) * amp;
+  document.getElementById('cam').style.transform = `translate(${sx}px, ${sy}px) scale(${zoom})`;
+
+  const slide = ease(seg(t, 1.7, 2.5));
+  const silIn = seg(t, 1.6, 1.9);
+  const pop = seg(t, 2.95, 3.4);
+  const x = (1 - slide) * 170;
+  const sil = document.getElementById('charSil');
+  sil.style.transform = `translateX(${x}px)`;
+  sil.style.opacity = silIn * (1 - pop);
+  ghostEls.forEach((g, i) => {
+    const lag = (i + 1) * 46 * (1 - slide);
+    g.style.transform = `translateX(${x + lag}px)`;
+    g.style.opacity = silIn * 0.32 * (1 - i / GHOSTS) * (1 - seg(t, 2.3, 2.6));
+  });
+  const ch = document.getElementById('char');
+  ch.style.transform = `translateX(${x}px)`;
+  ch.style.opacity = ease(pop);
+  ch.style.filter = `brightness(${1 + 2.5 * (1 - ease(seg(t, 2.95, 3.6)))})`;
+  document.getElementById('bg').style.opacity = ease(seg(t, 3.0, 3.8));
+  if (t >= 2.95 && t < 3.6) {
+    const q = seg(t, 2.95, 3.6);
+    burst.globalAlpha = (1 - q) * 0.9; burst.strokeStyle = '#ffffff'; burst.lineWidth = 10 * (1 - q) + 1;
+    burst.beginPath(); burst.arc(600, 400, 60 + 520 * ease(q), 0, TAU); burst.stroke(); burst.globalAlpha = 1;
+  }
+  const popFlash = t >= 2.95 && t < 3.5 ? 0.55 * (1 - seg(t, 2.95, 3.5)) : 0;
+  const flashEl = document.getElementById('flash');
+  flashEl.style.background = '#ffffff';
+  const impactFlash = dt < 0 ? 0 : dt < 0.12 ? seg(dt, 0, 0.12) : dt < 0.35 ? 1 : 1 - seg(dt, 0.35, 1.1);
+  flashEl.style.opacity = Math.max(impactFlash, popFlash);
+
+  const starsT = t - 3.9;
+  setCard(ease(seg(t, 3.6, 4.2)), starsT);
+  starEls.forEach((el, i) => {
+    const box = el.getBoundingClientRect();
+    starBurst(burst, box.left + box.width / 2, box.top + box.height / 2, seg(starsT, i * 0.12 + 0.2, i * 0.12 + 0.75));
+  });
+  const cs = seg(t, 4.7, 5.4);
+  const shineX = -30 + 160 * cs;
+  const cardShine = document.getElementById('cardShine');
+  cardShine.style.opacity = cs > 0 && cs < 1 ? 1 : 0;
+  cardShine.style.background = `linear-gradient(105deg, rgba(255,255,255,0) ${shineX}%, rgba(255,255,255,.95) ${shineX + 8}%, rgba(255,255,255,0) ${shineX + 16}%)`;
+
+  idle(t, T, ease(seg(t, 3.2, 4.0)));
+}
+
+window.render = (t, mode) => {
+  if (mode === 'wish') return wish(t, 10);
+  for (const id of ['intro', 'burst']) document.getElementById(id).getContext('2d').clearRect(0, 0, W, H);
+  document.getElementById('flash').style.opacity = 0;
+  document.getElementById('cam').style.transform = '';
+  document.getElementById('cardShine').style.opacity = 0;
+  document.getElementById('charSil').style.opacity = 0;
+  ghostEls.forEach((g) => { g.style.opacity = 0; });
+  const ch = document.getElementById('char');
+  ch.style.opacity = 1; ch.style.filter = ''; ch.style.transform = '';
+  document.getElementById('bg').style.opacity = 1;
+  setCard(1, null);
+  idle(t, 6);
+};
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]);
+</script>
+</body>
+</html>

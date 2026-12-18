@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/wish.webp" width="100%" alt="Night sky; a golden shooting star streaks down, a white flash, a silhouette with afterimages slides in and is revealed in color as a white-haired swordsman with a water sword, then a name card reading Bobo with five rating stars and FRONTEND ENGINEER"/>
+  <img src="assets/wish.webp" width="100%" alt="Night sky; a golden shooting star streaks down, a white flash, a silhouette with afterimages slides in and is revealed in color as a white-haired swordsman with a water sword, then a name card reading Bobo with five rating stars and SOFTWARE ENGINEER"/>
 </p>
 
 <p align="center">

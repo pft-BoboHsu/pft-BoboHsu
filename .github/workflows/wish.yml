@@ -1,0 +1,59 @@
+name: wish
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: wish
+  cancel-in-progress: false
+
+jobs:
+  wish:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.issue.title, 'wish:')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Collect open wish issues
+        run: gh issue list --state open --search 'wish in:title' --limit 100 --json number,title,author > wish-issues.json
+
+      - name: Roll
+        run: node .github/scripts/wish.mjs
+
+      - name: Save results before replying
+        run: |
+          if [ "$(cat wish-out/changed)" != "true" ]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md data/state.json
+          git commit -m "chore: record wishes"
+          for i in 1 2 3; do
+            if git pull --rebase --quiet; then
+              git push --quiet && exit 0
+            else
+              git rebase --abort || true
+            fi
+            sleep 5
+          done
+          exit 1
+
+      - name: Reply and close
+        run: |
+          for f in wish-out/*.md; do
+            [ -e "$f" ] || continue
+            n="$(basename "$f" .md)"
+            gh issue comment "$n" --body-file "$f"
+            gh issue close "$n"
+          done

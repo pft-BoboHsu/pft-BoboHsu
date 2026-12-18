@@ -1,0 +1,81 @@
+{
+  "rates": {
+    "5": 0.06,
+    "4": 0.34
+  },
+  "pity5": 10,
+  "dailyPulls": 20,
+  "items": [
+    {
+      "id": "bobo",
+      "rarity": 5,
+      "kind": "Character",
+      "name": "Bobo",
+      "note": "Frontend Engineer"
+    },
+    {
+      "id": "typescript",
+      "rarity": 4,
+      "kind": "Sword",
+      "name": "TypeScript",
+      "icon": "typescript",
+      "color": "#3178C6"
+    },
+    {
+      "id": "react",
+      "rarity": 4,
+      "kind": "Catalyst",
+      "name": "React",
+      "icon": "react",
+      "color": "#149ECA"
+    },
+    {
+      "id": "nextjs",
+      "rarity": 4,
+      "kind": "Claymore",
+      "name": "Next.js",
+      "icon": "nextdotjs",
+      "color": "#111111"
+    },
+    {
+      "id": "nodejs",
+      "rarity": 4,
+      "kind": "Polearm",
+      "name": "Node.js",
+      "icon": "nodedotjs",
+      "color": "#5FA04E"
+    },
+    {
+      "id": "javascript",
+      "rarity": 3,
+      "kind": "Sword",
+      "name": "JavaScript",
+      "icon": "javascript",
+      "color": "#E0C400"
+    },
+    {
+      "id": "html5",
+      "rarity": 3,
+      "kind": "Bow",
+      "name": "HTML5",
+      "icon": "html5",
+      "color": "#E34F26"
+    },
+    {
+      "id": "css",
+      "rarity": 3,
+      "kind": "Catalyst",
+      "name": "CSS",
+      "icon": "css",
+      "color": "#663399"
+    },
+    {
+      "id": "git",
+      "rarity": 3,
+      "kind": "Polearm",
+      "name": "Git",
+      "icon": "git",
+      "color": "#F05032"
+    }
+  ]
+}

@@ -9,6 +9,41 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/pft-BoboHsu/pft-BoboHsu/issues/new?title=wish%3A%201&body=Just%20submit%20this%20issue.%20A%20bot%20will%20reply%20with%20your%20results%20in%20about%20a%20minute."><img src="assets/cards/wish-1.png" height="56" alt="Wish ×1 (opens a new issue)"/></a>
+  &nbsp;
+  <a href="https://github.com/pft-BoboHsu/pft-BoboHsu/issues/new?title=wish%3A%2010&body=Just%20submit%20this%20issue.%20A%20bot%20will%20reply%20with%20your%20results%20in%20about%20a%20minute."><img src="assets/cards/wish-10.png" height="56" alt="Wish ×10 (opens a new issue)"/></a>
+</p>
+<p align="center"><sub>Click a button, submit the issue, and a bot replies with your pulls. 5★ guaranteed within 10 pulls.</sub></p>
+
+<!-- WISH:START -->
+<p align="center"><sub>Total pulls: <b>0</b> · 5★ pulled: <b>0</b></sub></p>
+
+<div align="center">
+
+| Traveler | Wish | Best |
+|:--|:-:|:-:|
+| Be the first! | | |
+
+</div>
+<!-- WISH:END -->
+
+<details>
+<summary><b>✦ Talents</b></summary>
+<br/>
+<p align="center">
+  <img src="assets/cards/typescript.png" width="120" alt="4★ TypeScript"/>
+  <img src="assets/cards/react.png" width="120" alt="4★ React"/>
+  <img src="assets/cards/nextjs.png" width="120" alt="4★ Next.js"/>
+  <img src="assets/cards/nodejs.png" width="120" alt="4★ Node.js"/>
+  <br/>
+  <img src="assets/cards/javascript.png" width="120" alt="3★ JavaScript"/>
+  <img src="assets/cards/html5.png" width="120" alt="3★ HTML5"/>
+  <img src="assets/cards/css.png" width="120" alt="3★ CSS"/>
+  <img src="assets/cards/git.png" width="120" alt="3★ Git"/>
+</p>
+</details>
+
+<p align="center">
   <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript"/>
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript"/>
   <img src="https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB" alt="React"/>

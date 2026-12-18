@@ -35,7 +35,4 @@ render() {
   echo "$(du -h "$out" | cut -f1) $out"
 }
 
-render idle 6 0 "$ROOT/assets/hero.webp"
 render wish 10 0 "$ROOT/assets/wish.webp"
-# Issue comments load images through GitHub's image proxy, so keep this copy small.
-render wish 10 0 "$ROOT/assets/wish-comment.webp" 0.6 70

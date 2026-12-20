@@ -38,6 +38,9 @@
   #cardShine { position: absolute; inset: 0; mix-blend-mode: screen; pointer-events: none; }
   #intro { width: 1200px; height: 800px; }
   #flash { width: 1200px; height: 800px; background: #fff; }
+  .dark, .dark body, .dark #stage { background: #0d1117; }
+  .dark #card .name { color: #eef4ff; text-shadow: 0 2px 0 rgba(13,17,23,.6), 0 0 18px rgba(111,195,255,.45); }
+  .dark #card .title { color: #a9bbd6; }
 </style>
 </head>
 <body>
@@ -66,6 +69,11 @@
   <div id="flash"></div>
 </div>
 <script>
+const DARK = new URLSearchParams(location.search).get('theme') === 'dark';
+if (DARK) {
+  document.documentElement.classList.add('dark');
+  document.getElementById('bg').src = 'layers/bg-night.png';
+}
 const W = 1200, H = 800;
 const VISION = { x: 612, y: 395 };
 const FEET = { x: 600, y: 728 };

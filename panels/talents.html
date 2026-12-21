@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="panel.css">
+<style>
+  #panel { background: url(img/talents-bg.webp) center / cover; }
+  #shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,16,36,0) 38%, rgba(6,16,36,.55) 58%, rgba(6,16,36,.72) 100%); }
+  #art { position: absolute; left: -540px; top: -60px; width: 1500px; height: 1000px; background: url(../scene/layers/char.png) center / contain no-repeat;
+    filter: drop-shadow(0 14px 30px rgba(0,20,50,.35)); }
+  #list { position: absolute; left: 585px; right: 40px; top: 22px; }
+  .group { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; font-size: 14px; letter-spacing: 3px; color: #d3bc8e; }
+  .group::before { content: ''; width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid #d3bc8e; }
+  .group::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(211,188,142,.5), rgba(211,188,142,0)); }
+  .row { display: grid; grid-template-columns: 58px 1fr; gap: 16px; align-items: center; padding: 7px 0; }
+  .kind { font-size: 12px; color: #8fb6dc; letter-spacing: 1px; }
+  .row .title { font-size: 18px; margin-top: 1px; }
+  .orb { background: radial-gradient(circle at 50% 30%, #3f8fe6, #1d58b0 75%); box-shadow: 0 2px 10px rgba(0,20,60,.45); }
+  .orb img { width: 46px; height: 46px; }
+  .orb.burst { box-shadow: 0 0 0 2px #e9c46a, 0 2px 14px rgba(233,196,106,.45); }
+</style>
+</head>
+<body>
+<div id="panel">
+  <div id="art"></div>
+  <div id="shade"></div>
+  <div id="list">
+    <div id="rows"></div>
+  </div>
+</div>
+<script>
+const COMBAT = [
+  ['t-blade', '普通攻擊', '型別之刃', '以 <em>TypeScript</em> 進行至多四段的連續攻擊，每段都會在編譯期攔下一個錯誤。', '重擊：消耗一定咖啡因，一次重構整個模組。'],
+  ['t-freeze', '元素戰技', '止水・話題凍結', '說出一句話，使周圍所有角色的「笑聲」轉化為<em>「尷尬的沉默」</em>。', '持續時間：8 秒。無法被驅散。冷卻時間：無，他從來不需要冷卻。'],
+  ['t-game', '元素爆發', '潮水啊，再來一局', '開啟遊戲，進入<em>「再一局就睡」</em>狀態。', '持續時間：直到天亮。', 'burst'],
+];
+const PASSIVE = [
+  ['t-night', '固有天賦', '夜潮漸湧', '22:00 後，全屬性每小時提高 <b>15%</b>，不設上限。', '次日 9:00 起，進入「虛弱」狀態。'],
+  ['t-alone', '固有天賦', '孑然之潮', '戀愛機率永久降低 <b>100%</b>。', '此效果無法被命之座、聖遺物或時間移除。'],
+  ['t-food', '固有天賦', '人間至味', '<em>完美烹飪</em>的判定範圍隨練習逐漸擴大，並在小地圖上顯示附近的美食店家。', '近期練習次數：持續增加中。'],
+];
+const row = ([icon, kind, title, eff, note, cls = '']) =>
+  `<div class="row"><div class="orb ${cls}"><img src="icons/${icon}.png"></div>
+   <div><div class="kind">${kind}</div><div class="title">${title}</div><div class="eff">${eff}</div><div class="note">${note}</div></div></div>`;
+document.getElementById('rows').innerHTML =
+  `<div class="group">戰鬥天賦</div>${COMBAT.map(row).join('')}<div class="group">固有天賦</div>${PASSIVE.map(row).join('')}`;
+const load = (src) => new Promise((r) => { const i = new Image(); i.onload = r; i.src = src; });
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode()), load('img/talents-bg.webp'), load('../scene/layers/char.png')]);
+</script>
+</body>
+</html>

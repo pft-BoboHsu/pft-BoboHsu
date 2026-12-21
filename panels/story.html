@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="panel.css">
+<style>
+  #scene { position: absolute; inset: -30px; background: url(../scene/layers/bg-night.png) 50% 34% / 230% auto no-repeat; filter: blur(8px) brightness(.85) saturate(1.1); }
+  #shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,14,28,.15) 0%, rgba(8,14,28,.35) 45%, rgba(8,14,28,.6) 100%); }
+  #art { position: absolute; left: -250px; top: 10px; width: 1150px; height: 767px; background: url(../scene/layers/char.png) center / contain no-repeat;
+    filter: drop-shadow(0 12px 30px rgba(0,0,0,.45)); }
+  #card { position: absolute; right: 44px; top: 50%; transform: translateY(-50%); width: 540px; padding: 30px 36px; box-sizing: border-box;
+    background: linear-gradient(180deg, rgba(38,46,64,.9), rgba(28,34,48,.92)); border-radius: 6px;
+    box-shadow: 0 0 0 1px rgba(236,229,216,.14), 0 20px 50px rgba(0,0,0,.4); }
+  .who { display: flex; align-items: baseline; gap: 14px; }
+  .who .nm { font-weight: 900; font-size: 34px; color: #fff; letter-spacing: 2px; }
+  .who .tag { font-size: 13px; color: #d3bc8e; letter-spacing: 2px; }
+  .rule { position: relative; height: 1px; margin: 16px 0 6px; background: linear-gradient(90deg, rgba(211,188,142,.55), rgba(211,188,142,.15)); }
+  .rule::before, .rule::after { content: ''; position: absolute; top: -3px; width: 6px; height: 6px; transform: rotate(45deg); background: #d3bc8e; }
+  .rule::before { left: -3px; } .rule::after { right: -3px; opacity: .4; }
+  h3 { display: flex; align-items: center; gap: 8px; margin: 18px 0 6px; font-size: 16px; font-weight: 700; color: #d3bc8e; letter-spacing: 1px; }
+  h3::before { content: ''; width: 7px; height: 7px; transform: rotate(45deg); border: 1.5px solid #d3bc8e; }
+  p { margin: 0; font-size: 15.5px; line-height: 1.85; color: #e3e0d8; }
+  p q { quotes: '「' '」'; color: #5fc6ff; }
+</style>
+</head>
+<body>
+<div id="panel">
+  <div id="scene"></div>
+  <div id="shade"></div>
+  <div id="art"></div>
+  <div id="card">
+    <div class="who"><span class="nm">Bobo</span><span class="tag">寂潮座 · 水 · 單手劍</span></div>
+    <div class="rule"></div>
+    <h3>角色詳細</h3>
+    <p>楓丹的街坊說，那個白髮的年輕人總是很安靜。聊天時他一開口，氣氛就會莫名凍結。但只要你遞給他一個難用的介面，他的眼睛就會亮起來，像是看見了什麼值得被好好對待的東西。</p>
+    <h3>角色故事</h3>
+    <p>他相信，好看的東西會讓人願意多停留一下。所以他總在深夜裡反覆調整：一個按鈕的圓角、一段動畫的節奏、一行字和下一行字之間的距離。沒有人會特別注意這些，但每個人都會感覺到。<q>看不見的細節，才是讓人覺得『好用』的原因。</q>他是這麼說的，雖然通常沒有人在聽。</p>
+    <h3>神之眼</h3>
+    <p>他得到神之眼的那天，沒有驚天動地的戰鬥。只是有個陌生人用了他做的東西，然後笑了。那一刻他明白，自己想做的從來不是程式，而是能讓別人的日子好過一點點的東西。水元素的神之眼安靜地出現在他腰間，像是在說：這樣就夠了。</p>
+  </div>
+</div>
+<script>
+const load = (src) => new Promise((r) => { const i = new Image(); i.onload = r; i.src = src; });
+window.ready = Promise.all([document.fonts.ready, load('../scene/layers/bg-night.png'), load('../scene/layers/char.png')]);
+</script>
+</body>
+</html>

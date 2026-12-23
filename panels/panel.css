@@ -20,3 +20,14 @@ html, body { margin: 0; background: transparent; }
 .eff em { font-style: normal; color: #5fc6ff; }
 .eff b { font-weight: 500; color: #ffd780; }
 .note { font-size: 12px; color: #8c9ab0; margin-top: 1px; }
+
+/* Phone layout (?mobile): GitHub shows README images about 308px wide on phones, so the panel is 420px wide with larger text. */
+#panel.m { width: 420px; height: auto; padding-top: 360px; box-sizing: border-box; background-color: #0c1628; }
+#panel.m .hero { position: absolute; left: 0; right: 0; top: 0; height: 380px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); }
+#panel.m .title { font-size: 20px; }
+#panel.m .eff { font-size: 15.5px; line-height: 1.6; }
+#panel.m .note { font-size: 13.5px; }
+#panel.m .kind { font-size: 13px; }
+#panel.m .orb { width: 52px; height: 52px; }
+#panel.m .orb img { width: 40px; height: 40px; }

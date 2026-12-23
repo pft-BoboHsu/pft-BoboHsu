@@ -6,7 +6,7 @@
 <style>
   #scene { position: absolute; inset: -30px; background: url(../scene/layers/bg-night.png) 50% 34% / 230% auto no-repeat; filter: blur(8px) brightness(.85) saturate(1.1); }
   #shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,14,28,.15) 0%, rgba(8,14,28,.35) 45%, rgba(8,14,28,.6) 100%); }
-  #art { position: absolute; left: -250px; top: 10px; width: 1150px; height: 767px; background: url(../scene/layers/char.png) center / contain no-repeat;
+  #art { position: absolute; left: -270px; top: 0; width: 1200px; height: 800px; background: url(img/pose2.webp) center / contain no-repeat;
     filter: drop-shadow(0 12px 30px rgba(0,0,0,.45)); }
   #card { position: absolute; right: 44px; top: 50%; transform: translateY(-50%); width: 540px; padding: 30px 36px; box-sizing: border-box;
     background: linear-gradient(180deg, rgba(38,46,64,.9), rgba(28,34,48,.92)); border-radius: 6px;
@@ -21,6 +21,12 @@
   h3::before { content: ''; width: 7px; height: 7px; transform: rotate(45deg); border: 1.5px solid #d3bc8e; }
   p { margin: 0; font-size: 15.5px; line-height: 1.85; color: #e3e0d8; }
   p q { quotes: '「' '」'; color: #5fc6ff; }
+  .m #art { left: -91px; top: 0; width: 640px; height: 427px;
+    -webkit-mask-image: linear-gradient(180deg, #000 300px, transparent 380px); mask-image: linear-gradient(180deg, #000 300px, transparent 380px); }
+  .m #scene { inset: -30px -30px auto -30px; height: 440px; }
+  .m #shade { inset: 0 0 auto 0; height: 380px; background: none; }
+  .m #card { position: relative; right: auto; top: auto; transform: none; width: auto; margin: 0 16px 18px; }
+  .m p { font-size: 15.5px; }
 </style>
 </head>
 <body>
@@ -40,8 +46,9 @@
   </div>
 </div>
 <script>
+if (new URLSearchParams(location.search).has('mobile')) document.getElementById('panel').classList.add('m');
 const load = (src) => new Promise((r) => { const i = new Image(); i.onload = r; i.src = src; });
-window.ready = Promise.all([document.fonts.ready, load('../scene/layers/bg-night.png'), load('../scene/layers/char.png')]);
+window.ready = Promise.all([document.fonts.ready, load('../scene/layers/bg-night.png'), load('img/pose2.webp')]);
 </script>
 </body>
 </html>

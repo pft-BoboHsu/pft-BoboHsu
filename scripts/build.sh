@@ -41,8 +41,8 @@ panels() {
   sed -e "s|__BASE__|http://127.0.0.1:$PORT|" -e "s|__OUT__|$WORK/panels|" "$ROOT/scripts/panels.js" > "$WORK/panels.js"
   local log
   log="$(playwright-cli -s="$SESSION" run-code --filename="$WORK/panels.js" 2>&1)" || { echo "$log" >&2; exit 1; }
-  grep -q "panels: 3" <<<"$log" || { echo "$log" >&2; echo "rendering panels failed" >&2; exit 1; }
-  for name in story talents constellation; do
+  grep -q "panels: 6" <<<"$log" || { echo "$log" >&2; echo "rendering panels failed" >&2; exit 1; }
+  for name in story story-m talents talents-m constellation constellation-m; do
     "$FFMPEG" -hide_banner -loglevel error -y -i "$WORK/panels/$name.png" -c:v libwebp -q:v 88 "$ROOT/assets/panels/$name.webp"
     echo "$(du -h "$ROOT/assets/panels/$name.webp" | cut -f1) $ROOT/assets/panels/$name.webp"
   done

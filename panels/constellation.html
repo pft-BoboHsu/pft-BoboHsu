@@ -11,10 +11,19 @@
   #arc { position: absolute; inset: 0; z-index: 1; }
   #list { position: absolute; inset: 0; z-index: 2; }
   .item { position: absolute; width: 450px; display: grid; grid-template-columns: 58px 1fr; gap: 14px; align-items: center; }
+  #panel.m { background: #0c1628; }
+  #panel.m::after { display: none; }
+  .m .hero { background: url(img/constellation-bg.webp) 28% center / cover; }
+  .m .head { left: 24px; top: 22px; }
+  .m #arc { display: none; }
+  .m #list { position: relative; inset: auto; padding: 4px 22px 26px; }
+  .m .item { position: static !important; transform: none !important; width: auto; margin-bottom: 20px; }
+  #panel:not(.m) .hero { display: none; }
 </style>
 </head>
 <body>
 <div id="panel">
+  <div class="hero"></div>
   <div class="head">
     <div class="kicker">命之座</div>
     <div class="name">寂潮座</div>
@@ -24,6 +33,7 @@
   <div id="list"></div>
 </div>
 <script>
+if (new URLSearchParams(location.search).has('mobile')) document.getElementById('panel').classList.add('m');
 const ITEMS = [
   ['c1-sprout', '初臨此人間，先道世界好。', '踏入職場時獲得<em>「新人」</em>狀態，期間所有失誤皆可被原諒。', '持續時間：3 個月。（已過期約 3.5 年）'],
   ['c2-bug', '此非蟲之過，乃為新特性。', '遭遇 bug 時，有 <b>50%</b> 機率將其重新分類為<em>「功能」</em>。', ''],
